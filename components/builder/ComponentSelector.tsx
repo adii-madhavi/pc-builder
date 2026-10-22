@@ -9,8 +9,11 @@ import { apiClient } from '@/lib/api-client';
 
 interface ComponentSelectorProps {
   type: string;
+  /** A single part, or an array of parts when `maxCount` allows several. */
   selected?: any;
   onSelect: (component: any) => void;
+  /** When set (>1), clicking a part adds another copy instead of replacing it. */
+  maxCount?: number;
 }
 
 const componentTypes = {
@@ -39,7 +42,24 @@ function getComponentImage(type: string): string {
   return componentImages[type.toLowerCase()] || '/components/cpu-3d.png';
 }
 
-export function ComponentSelector({ type, selected, onSelect }: ComponentSelectorProps) {
+export function ComponentSelector({ type, selected, onSelect, maxCount }: ComponentSelectorProps) {
+  const multiple = !!maxCount && maxCount > 1;
+  const selectedList: any[] = Array.isArray(selected) ? selected : selected ? [selected] : [];
+  const countOf = (id: string) => selectedList.filter(part => part._id === id).length;
+  const isSelected = (id: string) => countOf(id) > 0;
+  const full = multiple && selectedList.length >= maxCount!;
+  const choose = (component: any) => {
+    if (!multiple) return onSelect(component);
+    if (full) return;
+    onSelect([...selectedList, component]);
+  };
+  const removeOne = (id: string) => {
+    const index = selectedList.map(part => part._id).lastIndexOf(id);
+    if (index < 0) return;
+    const next = selectedList.filter((_, i) => i !== index);
+    onSelect(next.length ? next : null);
+  };
+  const grouped = Array.from(new Map(selectedList.map(part => [part._id, part])).values());
   const [components, setComponents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -110,6 +130,27 @@ export function ComponentSelector({ type, selected, onSelect }: ComponentSelecto
         </div>
       </div>
 
+      {multiple && (
+        <div className="space-y-2 rounded-md border border-border p-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-foreground">Selected {selectedList.length}/{maxCount}</span>
+            {full && <span className="text-muted-foreground">All slots used</span>}
+          </div>
+          {grouped.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Click a part below to add it. You can add the same part more than once.</p>
+          ) : grouped.map(part => (
+            <div key={part._id} className="flex items-center justify-between gap-2 text-xs">
+              <span className="min-w-0 truncate">{part.brand} {part.model}</span>
+              <div className="flex shrink-0 items-center gap-1">
+                <Button type="button" size="sm" variant="outline" className="h-6 w-6 p-0" aria-label={`Remove one ${part.model}`} onClick={() => removeOne(part._id)}>−</Button>
+                <span className="w-5 text-center tabular-nums">{countOf(part._id)}</span>
+                <Button type="button" size="sm" variant="outline" className="h-6 w-6 p-0" aria-label={`Add another ${part.model}`} disabled={full} onClick={() => choose(part)}>+</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="space-y-2 max-h-96 overflow-y-auto">
         {error ? <p role="alert" className="text-destructive">{error}</p> : loading ? (
           <p className="text-muted-foreground text-center py-4">Loading components...</p>
@@ -121,14 +162,15 @@ export function ComponentSelector({ type, selected, onSelect }: ComponentSelecto
               key={component._id}
               role="button"
               tabIndex={0}
-              aria-pressed={selected?._id === component._id}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(component); } }}
+              aria-pressed={isSelected(component._id)}
+              aria-disabled={full && !isSelected(component._id) ? true : undefined}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(component); } }}
               className={`p-3 border cursor-pointer transition-colors flex flex-col gap-2 ${
-                selected?._id === component._id
+                isSelected(component._id)
                   ? 'border-primary bg-primary/10'
-                  : 'border-border hover:border-primary'
+                  : full ? 'border-border opacity-60' : 'border-border hover:border-primary'
               }`}
-              onClick={() => onSelect(component)}
+              onClick={() => choose(component)}
             >
               <div className="relative w-20 h-20 flex-shrink-0">
                 <Image
@@ -147,6 +189,7 @@ export function ComponentSelector({ type, selected, onSelect }: ComponentSelecto
                 </div>
                 <div className="text-right ml-4">
                   <p className="font-bold text-primary">${component.price.toFixed(2)}</p>
+                  {multiple && countOf(component._id) > 0 && <p className="text-xs text-muted-foreground">× {countOf(component._id)}</p>}
                 </div>
               </div>
             </Card>
@@ -154,13 +197,13 @@ export function ComponentSelector({ type, selected, onSelect }: ComponentSelecto
         )}
       </div>
 
-      {selected && (
+      {selectedList.length > 0 && (
         <Button
           variant="outline"
           onClick={() => onSelect(null)}
           className="w-full"
         >
-          Clear Selection
+          {multiple ? 'Clear All' : 'Clear Selection'}
         </Button>
       )}
     </div>

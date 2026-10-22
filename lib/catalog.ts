@@ -116,17 +116,35 @@ export const catalog: Record<string, BuildComponent[]> = {
         specs: { capacity: 2, interface: 'NVMe', type: 'SSD' },
         performanceScore: 90,
       },
+      {
+        _id: 'ssd_4',
+        type: 'Storage',
+        brand: 'Samsung',
+        model: '870 EVO 1TB (SATA)',
+        price: 89,
+        specs: { capacity: 1, interface: 'SATA', type: 'SSD' },
+        performanceScore: 70,
+      },
+      {
+        _id: 'hdd_1',
+        type: 'Storage',
+        brand: 'Seagate',
+        model: 'IronWolf 4TB HDD',
+        price: 99,
+        specs: { capacity: 4, interface: 'SATA', type: 'HDD' },
+        performanceScore: 45,
+      },
     ],
   };
 
 Object.assign(catalog, {
   motherboard: [
-    { _id: 'mobo_1', type: 'Motherboard', brand: 'ASUS', model: 'ROG STRIX Z790-E', price: 449, specs: { socket: 'LGA1700', formFactor: 'ATX', ramType: 'DDR5' } },
-    { _id: 'mobo_2', type: 'Motherboard', brand: 'MSI', model: 'MAG B650 Tomahawk WiFi', price: 219, specs: { socket: 'AM5', formFactor: 'ATX', ramType: 'DDR5' } },
+    { _id: 'mobo_1', type: 'Motherboard', brand: 'ASUS', model: 'ROG STRIX Z790-E', price: 449, specs: { socket: 'LGA1700', formFactor: 'ATX', ramType: 'DDR5', ramSlots: 4, m2Slots: 4, sataPorts: 4 } },
+    { _id: 'mobo_2', type: 'Motherboard', brand: 'MSI', model: 'MAG B650 Tomahawk WiFi', price: 219, specs: { socket: 'AM5', formFactor: 'ATX', ramType: 'DDR5', ramSlots: 4, m2Slots: 2, sataPorts: 4 } },
   ],
   psu: [{ _id: 'psu_1', type: 'PSU', brand: 'Corsair', model: 'HX1500i', price: 399, specs: { wattage: 1500, efficiency: '80+ Platinum' } }],
   cooler: [{ _id: 'cooler_1', type: 'Cooler', brand: 'Noctua', model: 'NH-D15', price: 119, specs: { sockets: ['LGA1700', 'AM5'], height: 165 } }],
-  case: [{ _id: 'case_1', type: 'Case', brand: 'Lian Li', model: 'O11 Dynamic EVO', price: 199, specs: { formFactor: 'ATX', maxCoolerHeight: 167, maxGpuLength: 426 } }],
+  case: [{ _id: 'case_1', type: 'Case', brand: 'Lian Li', model: 'O11 Dynamic EVO', price: 199, specs: { formFactor: 'ATX', maxCoolerHeight: 167, maxGpuLength: 426, driveBays: 4 } }],
 });
 catalog.cpu.forEach((part) => { part.specs.socket = part.brand === 'AMD' ? 'AM5' : 'LGA1700'; part.tdp = part.brand === 'AMD' ? 170 : 253; });
 catalog.gpu.forEach((part, i) => { part.power = [450, 355, 320][i]; part.specs.length = [304, 287, 304][i]; });
