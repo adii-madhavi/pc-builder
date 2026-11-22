@@ -22,7 +22,7 @@
           "text": "Now let's build. A white showcase case drops in. The power supply slides into the basement. Motherboard, CPU, then a three-sixty liquid cooler, radiator up top, hoses and all. Two sticks of RAM in the right slots for dual channel, a Gen 5 SSD with its heatsink, and the graphics card, sized to its real length and thickness." },
         { "id": "07-variants", "clip": "variants", "start": 0, "sprite": "idle",
           "text": "And there's real variety now. Cases in walnut, mesh, classic or panoramic glass, in black or white. Memory with RGB bars, mirror chrome, or light pipes. Coolers from big dual towers to liquid AIOs with a screen on the pump." },
-        { "id": "08-compat", "clip": "compat", "start": 0, "sprite": "alert", "zoom": [640, 180, 1280, 720],
+        { "id": "08-compat", "clip": "compat", "start": 0, "sprite": "alert", "pip": "left", "zoom": [640, 180, 1280, 720],
           "text": "It also stops expensive mistakes. Put a full size board in a micro ATX case, and it tells you. Put a five hundred and seventy five watt graphics card on an eight-fifty watt power supply, and it tells you that too. Swap the parts, and you're back in the green. The summary even shows what this build would have cost at launch, versus today." },
         { "id": "09-power", "clip": "power", "start": 0, "sprite": "done", "pip": "left",
           "text": "Then, the fun part. Hit power, and let there be RGB. Rainbow, ocean, fire, whatever you like. Every fan spins up and every light bar syncs." },
