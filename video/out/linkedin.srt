@@ -1,0 +1,87 @@
+1
+00:00:00,100 --> 00:00:02,623
+PC parts got expensive, fast. Memory
+
+2
+00:00:02,623 --> 00:00:04,515
+is up roughly four times in
+
+3
+00:00:04,515 --> 00:00:06,477
+a year, and GPUs are selling
+
+4
+00:00:06,477 --> 00:00:08,509
+well above launch price. So I
+
+5
+00:00:08,509 --> 00:00:10,471
+extended my 3D PC builder to
+
+6
+00:00:10,471 --> 00:00:13,275
+make those numbers visible before anyone
+
+7
+00:00:13,275 --> 00:00:14,186
+spends money.
+
+8
+00:00:14,736 --> 00:00:17,090
+You pick current-market parts, and the
+
+9
+00:00:17,090 --> 00:00:19,878
+3D model assembles itself, with compatibility
+
+10
+00:00:19,878 --> 00:00:22,294
+checks for sockets, form factor, cooler
+
+11
+00:00:22,294 --> 00:00:23,533
+clearance and power.
+
+12
+00:00:24,083 --> 00:00:26,764
+Every component carries its launch MSRP,
+
+13
+00:00:26,764 --> 00:00:29,110
+today's street price, and a monthly
+
+14
+00:00:29,110 --> 00:00:31,523
+price history, based on public price
+
+15
+00:00:31,523 --> 00:00:32,126
+trackers.
+
+16
+00:00:32,676 --> 00:00:34,802
+Under the hood it's Next.js and
+
+17
+00:00:34,802 --> 00:00:37,957
+React Three Fiber, with procedurally generated
+
+18
+00:00:37,957 --> 00:00:39,877
+models. So adding a new case
+
+19
+00:00:39,877 --> 00:00:41,455
+or memory kit is a data
+
+20
+00:00:41,455 --> 00:00:42,964
+entry, not a 3D asset.
+
+21
+00:00:43,514 --> 00:00:45,893
+I'd love feedback from builders and
+
+22
+00:00:45,893 --> 00:00:48,069
+engineers. Link in the comments.

@@ -1,0 +1,203 @@
+1
+00:00:00,100 --> 00:00:02,875
+RAM costs four times what it did a year ago.
+
+2
+00:00:02,875 --> 00:00:06,280
+Graphics cards are selling for up to three times their
+
+3
+00:00:06,280 --> 00:00:10,001
+launch price. So before you spend three thousand dollars on
+
+4
+00:00:10,001 --> 00:00:12,901
+a PC... wouldn't it be nice to build it first?
+
+5
+00:00:12,901 --> 00:00:13,469
+For free?
+
+6
+00:00:14,019 --> 00:00:17,197
+This is my 3D PC builder. You pick real parts,
+
+7
+00:00:17,197 --> 00:00:20,305
+they fly into a real case, and the site tells
+
+8
+00:00:20,305 --> 00:00:23,552
+you what fits, what it costs today, and what it
+
+9
+00:00:23,552 --> 00:00:24,450
+used to cost.
+
+10
+00:00:25,000 --> 00:00:30,029
+The catalog now covers what's actually on shelves in 2026.
+
+11
+00:00:30,029 --> 00:00:34,365
+Ryzen 9000 and X3D chips, Intel Core Ultra, RTX 50
+
+12
+00:00:34,365 --> 00:00:39,481
+series, Radeon 9070, Intel Arc, plus over a hundred boards,
+
+13
+00:00:39,481 --> 00:00:44,598
+coolers, cases, drives and power supplies. Sort by price or
+
+14
+00:00:44,598 --> 00:00:47,026
+performance, or just search.
+
+15
+00:00:47,576 --> 00:00:50,697
+And every part now has a price history. Look at
+
+16
+00:00:50,697 --> 00:00:54,017
+this memory. A sixteen gig stick of DDR5 was about
+
+17
+00:00:54,017 --> 00:00:58,068
+sixty dollars at launch. Today it's over two hundred, because
+
+18
+00:00:58,068 --> 00:01:01,522
+AI data centres are buying up every memory chip they
+
+19
+00:01:01,522 --> 00:01:01,787
+can.
+
+20
+00:01:02,337 --> 00:01:06,536
+Graphics cards tell the same story. Every card shows today's
+
+21
+00:01:06,536 --> 00:01:10,456
+street price, its launch MSRP, and the gap between them.
+
+22
+00:01:10,456 --> 00:01:13,675
+And you can sort by the best deal versus MSRP.
+
+23
+00:01:14,225 --> 00:01:17,855
+Now let's build. A white showcase case drops in. The
+
+24
+00:01:17,855 --> 00:01:22,252
+power supply slides into the basement. Motherboard, CPU, then a
+
+25
+00:01:22,252 --> 00:01:26,580
+three-sixty liquid cooler, radiator up top, hoses and all. Two
+
+26
+00:01:26,580 --> 00:01:30,070
+sticks of RAM in the right slots for dual channel,
+
+27
+00:01:30,070 --> 00:01:33,351
+a Gen 5 SSD with its heatsink, and the graphics
+
+28
+00:01:33,351 --> 00:01:36,492
+card, sized to its real length and thickness.
+
+29
+00:01:37,042 --> 00:01:41,283
+And there's real variety now. Cases in walnut, mesh, classic
+
+30
+00:01:41,283 --> 00:01:45,099
+or panoramic glass, in black or white. Memory with RGB
+
+31
+00:01:45,099 --> 00:01:49,198
+bars, mirror chrome, or light pipes. Coolers from big dual
+
+32
+00:01:49,198 --> 00:01:52,591
+towers to liquid AIOs with a screen on the pump.
+
+33
+00:01:53,141 --> 00:01:56,687
+It also stops expensive mistakes. Put a full size board
+
+34
+00:01:56,687 --> 00:01:59,396
+in a micro ATX case, and it tells you. Put
+
+35
+00:01:59,396 --> 00:02:02,813
+a five hundred and seventy five watt graphics card on
+
+36
+00:02:02,813 --> 00:02:06,360
+an eight-fifty watt power supply, and it tells you that
+
+37
+00:02:06,360 --> 00:02:09,584
+too. Swap the parts, and you're back in the green.
+
+38
+00:02:09,584 --> 00:02:13,066
+The summary even shows what this build would have cost
+
+39
+00:02:13,066 --> 00:02:14,613
+at launch, versus today.
+
+40
+00:02:15,163 --> 00:02:19,206
+Then, the fun part. Hit power, and let there be
+
+41
+00:02:19,206 --> 00:02:24,452
+RGB. Rainbow, ocean, fire, whatever you like. Every fan spins
+
+42
+00:02:24,452 --> 00:02:26,946
+up and every light bar syncs.
+
+43
+00:02:27,496 --> 00:02:31,229
+Click any part to inspect it. Specs, price, and its
+
+44
+00:02:31,229 --> 00:02:35,108
+full price chart, right inside the 3D view. Hit focus
+
+45
+00:02:35,108 --> 00:02:36,499
+to fly straight in.
+
+46
+00:02:37,049 --> 00:02:40,307
+Exploded view pulls the whole thing apart, and guided mode
+
+47
+00:02:40,307 --> 00:02:43,902
+walks first-time builders through every step, in the real order.
+
+48
+00:02:44,452 --> 00:02:47,429
+So, build it, check it, price it, and then buy
+
+49
+00:02:47,429 --> 00:02:50,536
+your parts with zero regrets. The link is in the
+
+50
+00:02:50,536 --> 00:02:54,289
+description. Tell me in the comments what you'd build, and
+
+51
+00:02:54,289 --> 00:02:56,166
+I'll see you in the next one.
