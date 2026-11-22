@@ -87,11 +87,15 @@ function InstalledPart({ id, position, entry, explode, isExploded, highlighted, 
 
 function CameraRig({ request }: { request?: CameraRequest | null }) {
   const controls = useThree(state => state.controls) as unknown as { setLookAt?: (...args: [number, number, number, number, number, number, boolean]) => void } | null;
+  const aspect = useThree(state => state.size.width / Math.max(1, state.size.height));
+  // Presets are framed for a wide canvas; back the camera off on tall/narrow screens so the case stays in frame.
+  const pullBack = Math.min(1.7, Math.max(1, 1.3 / aspect));
   useEffect(() => {
-    if (!controls?.setLookAt || !request) return;
-    const { position: p, target: t } = request.view;
-    controls.setLookAt(p[0], p[1], p[2], t[0], t[1], t[2], true);
-  }, [controls, request]);
+    if (!controls?.setLookAt) return;
+    const { position: p, target: t } = request?.view ?? VIEWS.overview;
+    const k = pullBack;
+    controls.setLookAt(t[0] + (p[0] - t[0]) * k, t[1] + (p[1] - t[1]) * k, t[2] + (p[2] - t[2]) * k, t[0], t[1], t[2], !!request);
+  }, [controls, request, pullBack]);
   return null;
 }
 
@@ -155,7 +159,7 @@ function SceneContents({
   const model = (p: PlacedPart) => {
     switch (p.type) {
       case 'case': return <CaseModel part={p.part} {...lit} />;
-      case 'psu': return <PSUModel part={p.part} />;
+      case 'psu': return <PSUModel part={p.part} {...lit} />;
       case 'motherboard': return <MotherboardModel part={p.part} {...lit} />;
       case 'cpu': return <CPUModel part={p.part} />;
       case 'cooler': return <CoolerModel part={p.part} {...lit} />;
@@ -233,7 +237,7 @@ export function PCScene({
 
         <ContactShadows position={[0, -1.249, 0]} scale={6} blur={2.4} opacity={0.65} far={2.6} resolution={512} />
         <Grid position={[0, -1.25, 0]} args={[10, 10]} cellSize={0.25} sectionSize={1} cellColor="#1c2433" sectionColor="#2f3d55" fadeDistance={14} infiniteGrid />
-        <CameraControls makeDefault minDistance={1} maxDistance={9} maxPolarAngle={Math.PI * 0.62} dollySpeed={0.6} />
+        <CameraControls makeDefault minDistance={1} maxDistance={13} maxPolarAngle={Math.PI * 0.62} dollySpeed={0.6} />
         <CameraRig request={cameraRequest} />
       </Canvas>
       </WebGLBoundary>

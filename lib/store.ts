@@ -23,6 +23,9 @@ export interface BuildComponent {
   performanceScore?: number;
   tdp?: number;
   power?: number;
+  msrp?: number;
+  launch?: string;
+  priceHistory?: { date: string; price: number }[];
 }
 
 export interface Build {

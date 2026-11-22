@@ -71,14 +71,14 @@ export function describeSpecs(part: BuildComponent): string[] {
   const s = part.specs ?? {};
   const lines: string[] = [];
   switch (part.type.toLowerCase()) {
-    case 'cpu': lines.push(`${s.cores} cores / ${s.threads} threads`, `Socket ${s.socket}`, part.tdp ? `${part.tdp} W max power` : ''); break;
-    case 'gpu': lines.push(`${s.vram} GB ${s.memory}`, s.length ? `${s.length} mm long` : '', part.power ? `${part.power} W board power` : ''); break;
+    case 'cpu': lines.push(`${s.cores} cores / ${s.threads} threads${s.boost ? ` · ${s.boost} GHz boost` : ''}`, `Socket ${s.socket}`, part.tdp ? `${part.tdp} W max power` : ''); break;
+    case 'gpu': lines.push(`${s.vram} GB ${s.memory}${s.slots ? ` · ${s.slots}-slot` : ''}`, s.length ? `${s.length} mm long` : '', part.power ? `${part.power} W board power` : ''); break;
     case 'motherboard': lines.push(`${s.socket} · ${s.formFactor} · ${s.ramType}`, `${s.ramSlots ?? 4} DIMM · ${s.m2Slots ?? '?'} M.2 · ${s.sataPorts ?? '?'} SATA`); break;
     case 'ram': lines.push(`${s.capacity} GB ${s.type}-${s.speed}`); break;
-    case 'storage': lines.push(`${s.capacity} TB ${s.type}`, `${s.interface} interface`); break;
-    case 'psu': lines.push(`${s.wattage} W`, s.efficiency); break;
-    case 'cooler': lines.push(`${s.height} mm tall`, `Fits ${(s.sockets ?? []).join(', ')}`); break;
-    case 'case': lines.push(`${s.formFactor} mid-tower`, `GPU up to ${s.maxGpuLength} mm`, `Cooler up to ${s.maxCoolerHeight} mm`); break;
+    case 'storage': lines.push(`${s.capacity} TB ${s.type}`, `${s.interface}${s.gen ? ` PCIe ${s.gen}.0` : ''} interface`); break;
+    case 'psu': lines.push(`${s.wattage} W · ${s.size ?? 'ATX'}`, `${s.efficiency} · ${s.modular ?? ''} modular`); break;
+    case 'cooler': lines.push(s.kind === 'aio' ? `${s.radiator} mm liquid AIO` : `${s.towers ?? 2}-tower air · ${s.height} mm tall`, `Fits ${(s.sockets ?? []).join(', ')}`); break;
+    case 'case': lines.push(`${s.formFactor} · ${s.style ?? ''} · ${s.color ?? ''}`, `GPU up to ${s.maxGpuLength} mm · rad up to ${s.maxRadiator ?? 360} mm`, `Air cooler up to ${s.maxCoolerHeight} mm`); break;
   }
   return lines.filter(Boolean);
 }

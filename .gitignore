@@ -19,3 +19,8 @@ node_modules
 .DS_Store
 .data/
 *.tsbuildinfo
+
+# demo video build artifacts
+video/footage/
+video/out/
+video/voice/_placeholder/

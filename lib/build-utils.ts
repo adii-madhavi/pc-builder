@@ -16,6 +16,7 @@ const partWatts = (part: BuildComponent, type: string) => {
 export function summarizeBuild(components: Build['components']) {
   const parts = Object.values(components).flat().filter(Boolean) as BuildComponent[];
   const totalCost = parts.reduce((sum, part) => sum + part.price, 0);
+  const msrpCost = parts.reduce((sum, part) => sum + (part.msrp ?? part.price), 0);
   const errors: string[] = [];
   const warnings = componentTypes.filter(type => !components[type] || (Array.isArray(components[type]) && !components[type].length)).map(type => `Select a ${type} component.`);
   const { cpu, motherboard, ram = [], storage = [], psu, gpu, cooler, case: chassis } = components;
@@ -23,7 +24,10 @@ export function summarizeBuild(components: Build['components']) {
   if (cpu && motherboard && cpu.specs?.socket !== motherboard.specs?.socket) errors.push('CPU and motherboard sockets do not match.');
   if (motherboard && ram.some(part => part.specs?.type !== motherboard.specs?.ramType)) errors.push('RAM type does not match the motherboard.');
   if (cpu && cooler && !cooler.specs?.sockets?.includes(cpu.specs?.socket)) errors.push('Cooler does not support the CPU socket.');
-  if (cooler && chassis && cooler.specs?.height > chassis.specs?.maxCoolerHeight) errors.push('Cooler is too tall for the case.');
+  if (cooler && chassis && cooler.specs?.kind !== 'aio' && cooler.specs?.height > chassis.specs?.maxCoolerHeight) errors.push('Cooler is too tall for the case.');
+  if (cooler && chassis && cooler.specs?.kind === 'aio' && cooler.specs.radiator > (chassis.specs?.maxRadiator ?? 360)) errors.push(`The case fits radiators up to ${chassis.specs?.maxRadiator} mm.`);
+  if (motherboard && chassis?.specs?.supports && !chassis.specs.supports.includes(motherboard.specs?.formFactor)) errors.push(`The case does not fit a ${motherboard.specs?.formFactor} motherboard.`);
+  if (psu && chassis && psu.specs?.size === 'SFX') warnings.push('SFX power supplies need an SFX-to-ATX bracket in an ATX case.');
   if (gpu && chassis && gpu.specs?.length > chassis.specs?.maxGpuLength) errors.push('GPU is too long for the case.');
 
   // Multi-part checks: slot counts and channel balance.
@@ -44,5 +48,5 @@ export function summarizeBuild(components: Build['components']) {
   const estimatedWatts = parts.length ? (cpu?.tdp || 0) + (gpu?.power || 0) + 50 + extraWatts : 0;
   const recommendedWatts = Math.ceil(estimatedWatts * 1.25);
   if (psu && psu.specs?.wattage < recommendedWatts) errors.push(`Power supply is too small; allow at least ${recommendedWatts}W.`);
-  return { totalCost, estimatedWatts, recommendedWatts, compatibility: { isCompatible: errors.length === 0, errors, warnings } };
+  return { totalCost, msrpCost, estimatedWatts, recommendedWatts, compatibility: { isCompatible: errors.length === 0, errors, warnings } };
 }

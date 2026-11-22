@@ -6,6 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { apiClient } from '@/lib/api-client';
+import { describeSpecs } from '@/components/3d/assembly';
+import { DeltaBadge, PriceHistoryChart, Sparkline } from './PriceHistory';
+
+const SORTS = {
+  featured: () => 0,
+  'price-asc': (a: any, b: any) => a.price - b.price,
+  'price-desc': (a: any, b: any) => b.price - a.price,
+  performance: (a: any, b: any) => (b.performanceScore ?? 0) - (a.performanceScore ?? 0),
+  'msrp-gap': (a: any, b: any) => (a.price / (a.msrp || a.price)) - (b.price / (b.msrp || b.price)),
+} as const;
 
 interface ComponentSelectorProps {
   type: string;
@@ -64,7 +74,9 @@ export function ComponentSelector({ type, selected, onSelect, maxCount }: Compon
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 5000 });
+  const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
+  const [sort, setSort] = useState<keyof typeof SORTS>('featured');
+  const [historyFor, setHistoryFor] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -87,7 +99,7 @@ export function ComponentSelector({ type, selected, onSelect, maxCount }: Compon
   const filtered = components.filter((c) =>
     `${c.brand} ${c.model}`.toLowerCase().includes(searchTerm.trim().toLowerCase()) &&
     c.price >= priceRange.min && c.price <= priceRange.max
-  );
+  ).sort(SORTS[sort]);
 
   const handleSearch = (value: string) => {
     setSearchTerm(value);
@@ -124,10 +136,22 @@ export function ComponentSelector({ type, selected, onSelect, maxCount }: Compon
             min="0"
             placeholder="Max"
             value={priceRange.max}
-            onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value === '' ? 5000 : Number(e.target.value) })}
+            onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value === '' ? 10000 : Number(e.target.value) })}
             className="bg-secondary text-foreground border border-border"
           />
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={`sort-${type}`} className="text-sm font-medium text-foreground">Sort</label>
+        <select id={`sort-${type}`} value={sort} onChange={e => setSort(e.target.value as keyof typeof SORTS)}
+          className="h-8 rounded-md border border-border bg-secondary px-2 text-xs text-foreground">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="performance">Performance</option>
+          <option value="msrp-gap">Best deal vs MSRP</option>
+        </select>
       </div>
 
       {multiple && (
@@ -172,7 +196,7 @@ export function ComponentSelector({ type, selected, onSelect, maxCount }: Compon
               }`}
               onClick={() => choose(component)}
             >
-              <div className="relative w-20 h-20 flex-shrink-0">
+              <div className="relative w-14 h-14 flex-shrink-0">
                 <Image
                   src={getComponentImage(component.type.toLowerCase())}
                   alt={`${component.brand} ${component.model}`}
@@ -183,15 +207,31 @@ export function ComponentSelector({ type, selected, onSelect, maxCount }: Compon
               <div className="flex justify-between items-start flex-1">
                 <div className="flex-1">
                   <h4 className="font-semibold text-foreground">{component.brand} {component.model}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {Object.entries(component.specs || {}).map(([key, value]) => `${key}: ${value}`).join(' · ')}
-                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">{describeSpecs(component).join(' · ')}</p>
                 </div>
-                <div className="text-right ml-4">
-                  <p className="font-bold text-primary">${component.price.toFixed(2)}</p>
+                <div className="text-right ml-3 shrink-0">
+                  <p className="font-bold text-primary tabular-nums">${component.price.toLocaleString('en-US')}</p>
+                  {component.msrp && component.msrp !== component.price && <p className="text-[10px] text-muted-foreground line-through tabular-nums">MSRP ${component.msrp}</p>}
                   {multiple && countOf(component._id) > 0 && <p className="text-xs text-muted-foreground">× {countOf(component._id)}</p>}
                 </div>
               </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkline points={component.priceHistory} />
+                  <DeltaBadge part={component} />
+                </div>
+                <button type="button" className="text-[11px] text-primary underline-offset-2 hover:underline"
+                  aria-expanded={historyFor === component._id}
+                  onClick={e => { e.stopPropagation(); setHistoryFor(historyFor === component._id ? null : component._id); }}
+                  onKeyDown={e => e.stopPropagation()}>
+                  {historyFor === component._id ? 'Hide history' : 'Price history'}
+                </button>
+              </div>
+              {historyFor === component._id && (
+                <div onClick={e => e.stopPropagation()} className="cursor-default">
+                  <PriceHistoryChart part={component} height={130} />
+                </div>
+              )}
             </Card>
           ))
         )}

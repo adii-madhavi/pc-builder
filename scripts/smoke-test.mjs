@@ -12,6 +12,7 @@ for (const type of ['cpu','motherboard','gpu','ram','storage','psu','cooler','ca
   const response = await request('/components/type/'+type);
   assert.equal(response.status,200);
   assert.ok(response.data.components.length, type+' catalog is empty');
+  for (const c of response.data.components) assert.equal(c.priceHistory.at(-1).price, c.price, c._id+' history must end at current price');
   parts[type] = ['ram','storage'].includes(type) ? [response.data.components[0]] : response.data.components[0];
 }
 const registered = await request('/auth/register',{method:'POST',body:JSON.stringify({email,password,username:'Regression test'})});

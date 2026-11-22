@@ -1,0 +1,17 @@
+{
+  "frame": [
+    400,
+    450
+  ],
+  "states": [
+    "idle",
+    "typing",
+    "thinking",
+    "done",
+    "alert"
+  ],
+  "phases": 2,
+  "mouths": 4,
+  "sheet": "rows = states; columns = phase*4 + mouth",
+  "file": "{state}-p{phase}-m{mouth}.png"
+}

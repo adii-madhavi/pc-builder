@@ -9,6 +9,8 @@ import PCScene, { type CameraRequest } from './PCScene';
 import { RGBController, type RGBSettings } from './RGBController';
 import { ComponentSelector } from '@/components/builder/ComponentSelector';
 import { CompatibilityDisplay } from '@/components/builder/CompatibilityDisplay';
+import { DeltaBadge, PriceHistoryChart } from '@/components/builder/PriceHistory';
+import { PRICE_SNAPSHOT, PRICE_SOURCES } from '@/lib/catalog';
 import { componentTypes, multiSelectLimits, summarizeBuild } from '@/lib/build-utils';
 import type { Build, BuildComponent } from '@/lib/store';
 import { ASSEMBLY_STEPS, describeSpecs, placeParts } from './assembly';
@@ -146,7 +148,7 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
 
             {/* part inspector */}
             {inspected && (
-              <div className="absolute bottom-3 left-3 z-10 w-[min(280px,calc(100%-24px))] rounded-lg border border-white/10 bg-black/70 p-3 text-white shadow-lg backdrop-blur" role="dialog" aria-label="Part details">
+              <div className="absolute bottom-3 left-3 z-10 w-[min(320px,calc(100%-24px))] rounded-lg border border-white/10 bg-black/70 p-3 text-white shadow-lg backdrop-blur" role="dialog" aria-label="Part details">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-emerald-300">
@@ -159,7 +161,11 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
                 <ul className="mt-1 space-y-0.5 text-xs text-white/80">
                   {describeSpecs(inspected.part).map(line => <li key={line}>{line}</li>)}
                 </ul>
-                <p className="mt-1 text-sm font-semibold text-emerald-300">${inspected.part.price.toFixed(2)}</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="text-sm font-semibold text-emerald-300">${inspected.part.price.toLocaleString('en-US')}</p>
+                  <DeltaBadge part={inspected.part} />
+                </div>
+                <div className="mt-1"><PriceHistoryChart part={inspected.part} height={110} dark /></div>
                 <div className="mt-2 flex gap-2">
                   <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={() => moveCamera(FOCUS[inspected.type] ?? VIEWS.overview)}>Focus</Button>
                   <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={removeInspected}>Remove</Button>
@@ -202,7 +208,12 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
                 <p className="text-primary">${(part.price * count).toFixed(2)}</p>
               </div>
             )) : <p className="text-sm text-muted-foreground">No components selected yet</p>}
-            <p className="font-bold">Total: ${summary.totalCost.toFixed(2)}</p>
+            <p className="font-bold">Total: ${summary.totalCost.toLocaleString('en-US')}</p>
+            {summary.msrpCost > 0 && summary.msrpCost !== summary.totalCost && (
+              <p className="text-xs text-muted-foreground">
+                At launch MSRP: ${summary.msrpCost.toLocaleString('en-US')} ({summary.totalCost > summary.msrpCost ? '+' : ''}{Math.round((summary.totalCost / summary.msrpCost - 1) * 100)}% today)
+              </p>
+            )}
             {overflow.length > 0 && <p className="mt-2 text-xs text-amber-500">{overflow.length} part(s) have no free slot and aren&apos;t shown in 3D.</p>}
           </Card>
           <CompatibilityDisplay compatibility={summary.compatibility} />
@@ -213,7 +224,7 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
             <p>Memory: {(selectedComponents.ram ?? []).reduce((sum, r) => sum + (r.specs?.capacity ?? 0), 0) || '—'} GB</p>
             <p>Storage: {(selectedComponents.storage ?? []).reduce((sum, s) => sum + (s.specs?.capacity ?? 0), 0) || '—'} TB</p>
             <p>Power draw: {summary.estimatedWatts}W</p>
-            <p className="text-xs text-muted-foreground">Sample catalog prices and relative scores, not live benchmarks.</p>
+            <p className="text-xs text-muted-foreground">US street prices, {PRICE_SNAPSHOT} snapshot; monthly history is estimated from these trackers: {PRICE_SOURCES.map((s, i) => <span key={s.url}>{i ? ', ' : ''}<a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}. Scores are relative, not benchmarks.</p>
           </Card>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button onClick={onSave} disabled={saving || !summaryRows.length} className="w-full">{saving ? 'Saving...' : 'Save Build'}</Button>

@@ -14,7 +14,8 @@ export function buildInput(body: any) {
     const parts = values.map(value => {
       const part = mockDB.getComponent(typeof value === 'string' ? value : value?._id);
       if (!part || part.type.toLowerCase() !== type) throw new Error('Unknown component. Select it again from the catalog.');
-      return part;
+      const { priceHistory: _history, ...stored } = part; // history stays in the catalog, not in every saved build
+      return stored;
     });
     if (parts.length) Object.assign(components, { [type]: type === 'ram' || type === 'storage' ? parts : parts[0] });
   }

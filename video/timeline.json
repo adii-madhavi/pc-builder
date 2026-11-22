@@ -1,0 +1,76 @@
+{
+  "_readme": "Single source for the voiceover scripts and the edit. `text` is what you say; each scene's length follows your recording of it. `clip` = footage/<orientation>/<clip>.webm, `start` = seconds into that clip, `sprite` = presenter mood (idle|typing|thinking|done|alert), `zoom` = [x,y,w,h] crop of the 1920x1080 footage.",
+  "formats": {
+    "youtube": {
+      "label": "YouTube long-form (16:9)",
+      "size": [1920, 1080],
+      "footage": "landscape",
+      "burnCaptions": false,
+      "pip": { "w": 230, "right": [1385, 752], "left": [345, 752] },
+      "scenes": [
+        { "id": "01-hook", "clip": "hero", "start": 0, "sprite": "alert", "title": "Build it before you buy it",
+          "text": "RAM costs four times what it did a year ago. Graphics cards are selling for up to three times their launch price. So before you spend three thousand dollars on a PC... wouldn't it be nice to build it first? For free?" },
+        { "id": "02-intro", "clip": "hero", "start": 4, "sprite": "idle",
+          "text": "This is my 3D PC builder. You pick real parts, they fly into a real case, and the site tells you what fits, what it costs today, and what it used to cost." },
+        { "id": "03-catalog", "clip": "catalog", "start": 0, "sprite": "typing", "zoom": [0, 60, 1280, 720],
+          "text": "The catalog now covers what's actually on shelves in 2026. Ryzen 9000 and X3D chips, Intel Core Ultra, RTX 50 series, Radeon 9070, Intel Arc, plus over a hundred boards, coolers, cases, drives and power supplies. Sort by price or performance, or just search." },
+        { "id": "04-price-ram", "clip": "price", "start": 0, "sprite": "thinking", "zoom": [0, 60, 1280, 720],
+          "text": "And every part now has a price history. Look at this memory. A sixteen gig stick of DDR5 was about sixty dollars at launch. Today it's over two hundred, because AI data centres are buying up every memory chip they can." },
+        { "id": "05-price-gpu", "clip": "price", "start": 5, "sprite": "thinking", "zoom": [0, 60, 1280, 720],
+          "text": "Graphics cards tell the same story. Every card shows today's street price, its launch MSRP, and the gap between them. And you can sort by the best deal versus MSRP." },
+        { "id": "06-build", "clip": "build", "start": 0, "sprite": "typing",
+          "text": "Now let's build. A white showcase case drops in. The power supply slides into the basement. Motherboard, CPU, then a three-sixty liquid cooler, radiator up top, hoses and all. Two sticks of RAM in the right slots for dual channel, a Gen 5 SSD with its heatsink, and the graphics card, sized to its real length and thickness." },
+        { "id": "07-variants", "clip": "variants", "start": 0, "sprite": "idle",
+          "text": "And there's real variety now. Cases in walnut, mesh, classic or panoramic glass, in black or white. Memory with RGB bars, mirror chrome, or light pipes. Coolers from big dual towers to liquid AIOs with a screen on the pump." },
+        { "id": "08-compat", "clip": "compat", "start": 0, "sprite": "alert", "zoom": [640, 180, 1280, 720],
+          "text": "It also stops expensive mistakes. Put a full size board in a micro ATX case, and it tells you. Put a five hundred and seventy five watt graphics card on an eight-fifty watt power supply, and it tells you that too. Swap the parts, and you're back in the green. The summary even shows what this build would have cost at launch, versus today." },
+        { "id": "09-power", "clip": "power", "start": 0, "sprite": "done", "pip": "left",
+          "text": "Then, the fun part. Hit power, and let there be RGB. Rainbow, ocean, fire, whatever you like. Every fan spins up and every light bar syncs." },
+        { "id": "10-inspect", "clip": "inspect", "start": 0, "sprite": "thinking",
+          "text": "Click any part to inspect it. Specs, price, and its full price chart, right inside the 3D view. Hit focus to fly straight in." },
+        { "id": "11-explode", "clip": "explode", "start": 0, "sprite": "idle", "pip": "left",
+          "text": "Exploded view pulls the whole thing apart, and guided mode walks first-time builders through every step, in the real order." },
+        { "id": "12-outro", "clip": "hero", "start": 6, "sprite": "done", "title": "Link in the description",
+          "text": "So, build it, check it, price it, and then buy your parts with zero regrets. The link is in the description. Tell me in the comments what you'd build, and I'll see you in the next one." }
+      ]
+    },
+    "shorts": {
+      "label": "YouTube Shorts / Instagram Reels (9:16)",
+      "size": [1080, 1920],
+      "footage": "portrait",
+      "burnCaptions": true,
+      "scenes": [
+        { "id": "01-hook", "clip": "hero", "start": 0, "sprite": "alert", "title": "RAM is 4x the price",
+          "text": "RAM costs four times what it did last year. So I built a site where you build your PC before you buy it." },
+        { "id": "02-build", "clip": "build", "start": 0, "sprite": "typing", "title": "Real 2026 parts",
+          "text": "Pick real parts and they fly into the case. Board, CPU, liquid cooler, RAM, graphics card." },
+        { "id": "03-price", "clip": "inspect", "start": 0, "sprite": "thinking", "title": "Live price history",
+          "text": "Tap any part to see its price history. This GPU is forty four percent over MSRP." },
+        { "id": "04-variants", "clip": "variants", "start": 0, "sprite": "idle", "title": "Make it yours",
+          "text": "Swap cases, memory and coolers. Black or white, wood or glass." },
+        { "id": "05-power", "clip": "power", "start": 1.8, "sprite": "done", "title": "Power on",
+          "text": "Then hit power. Let there be RGB." },
+        { "id": "06-cta", "clip": "hero", "start": 3, "sprite": "done", "title": "Link in bio",
+          "text": "Build yours for free. Link in bio. What would you build?" }
+      ]
+    },
+    "linkedin": {
+      "label": "LinkedIn feed (4:5)",
+      "size": [1080, 1350],
+      "footage": "portrait",
+      "burnCaptions": true,
+      "scenes": [
+        { "id": "01-problem", "clip": "hero", "start": 0, "sprite": "idle",
+          "text": "PC parts got expensive, fast. Memory is up roughly four times in a year, and GPUs are selling well above launch price. So I extended my 3D PC builder to make those numbers visible before anyone spends money." },
+        { "id": "02-build", "clip": "build", "start": 0, "sprite": "typing",
+          "text": "You pick current-market parts, and the 3D model assembles itself, with compatibility checks for sockets, form factor, cooler clearance and power." },
+        { "id": "03-price", "clip": "inspect", "start": 0, "sprite": "thinking",
+          "text": "Every component carries its launch MSRP, today's street price, and a monthly price history, based on public price trackers." },
+        { "id": "04-stack", "clip": "variants", "start": 0, "sprite": "idle",
+          "text": "Under the hood it's Next.js and React Three Fiber, with procedurally generated models. So adding a new case or memory kit is a data entry, not a 3D asset." },
+        { "id": "05-ask", "clip": "power", "start": 1.8, "sprite": "done",
+          "text": "I'd love feedback from builders and engineers. Link in the comments." }
+      ]
+    }
+  }
+}
