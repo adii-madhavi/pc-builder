@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 const base = process.env.TEST_URL || 'http://localhost:3000';
 async function request(path, {token, ...options} = {}) {
-  const response = await fetch(base + '/api' + path, { ...options, headers: {'Content-Type':'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {})} });
+  const response = await fetch(base + '/api' + path, { ...options, headers: {'Content-Type':'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {})} });
   const body = await response.json();
-  return {status: response.status, data: body.success && 'data' in body ? body.data : body};
+  return {status: response.status, headers:response.headers, data: body.success && 'data' in body ? body.data : body};
 }
 const email = `regression-${Date.now()}@example.test`;
 const password = 'Regression-only-729!';
@@ -17,6 +17,15 @@ for (const type of ['cpu','motherboard','gpu','ram','storage','psu','cooler','ca
 }
 const registered = await request('/auth/register',{method:'POST',body:JSON.stringify({email,password,username:'Regression test'})});
 assert.equal(registered.status,200,JSON.stringify(registered.data));
+const cookieHeader = registered.headers.get('set-cookie');
+assert.match(cookieHeader, /HttpOnly/i);
+assert.match(cookieHeader, /SameSite=strict/i);
+const cookie = cookieHeader.split(';')[0];
+assert.equal((await request('/auth/me',{headers:{Cookie:cookie}})).status,200);
+assert.equal((await request('/auth/profile',{method:'PUT',headers:{Cookie:cookie,Origin:'https://attacker.example'},body:JSON.stringify({profile:{firstName:'X',lastName:'Y',bio:'cross site'}})})).status,401);
+assert.equal((await request('/auth/profile',{method:'PUT',headers:{Cookie:cookie,Origin:base},body:JSON.stringify({profile:{firstName:'Test',lastName:'Builder',bio:'cookie auth'}})})).status,200);
+assert.equal((await request('/auth/register',{method:'POST',body:JSON.stringify({email,password,username:'Duplicate'})})).status,409);
+
 const login = await request('/auth/login',{method:'POST',body:JSON.stringify({email: ' '+email.toUpperCase()+' ',password})});
 assert.equal(login.status,200);
 const token = login.data.token;
@@ -39,6 +48,29 @@ assert.ok(Array.isArray(builds.data));
 assert.ok(builds.data.some(b=>b._id===id));
 const invalid=await request('/builds',{token,method:'POST',body:JSON.stringify({name:'Invalid',components:{cpu:{_id:'bogus'}}})});
 assert.equal(invalid.status,400);
+const other=await request('/auth/register',{method:'POST',body:JSON.stringify({email:'other-'+email,password,username:'Other'})});
+assert.equal(other.status,200);
+assert.equal((await request('/builds/'+id,{token:other.data.token})).status,404);
+assert.equal((await request('/builds/'+id,{token:other.data.token,method:'PUT',body:JSON.stringify({name:'tamper'})})).status,403);
+assert.equal((await request('/builds/'+id,{token:other.data.token,method:'DELETE'})).status,403);
+assert.equal((await request('/builds/'+id+'/like',{token:other.data.token,method:'POST'})).status,410);
+assert.ok(!(await request('/builds/public/trending')).data.some(b=>b._id===id));
+const updated=await request('/builds/'+id,{token,method:'PUT',body:JSON.stringify({name:'Named public build',isPublic:true})});
+assert.equal(updated.status,200);
+assert.equal(updated.data.name,'Named public build');
+assert.equal((await request('/builds/'+id)).status,200);
+assert.ok((await request('/builds/public/trending')).data.some(b=>b._id===id));
+assert.equal((await request('/builds/'+id,{token,method:'PUT',body:JSON.stringify({isPublic:false})})).status,200);
+assert.equal((await request('/builds/'+id)).status,404);
+assert.equal((await request('/builds',{token,method:'POST',body:JSON.stringify({name:'Too many DIMMs',components:{ram:Array(5).fill(parts.ram[0])}})})).status,400);
+assert.equal((await request('/builds',{token,method:'POST',body:JSON.stringify({name:'Unknown type',components:{cpu:parts.cpu,monitor:'anything'}})})).status,400);
+assert.equal((await request('/components/type/constructor')).status,400);
 assert.equal((await request('/builds/'+id,{token,method:'DELETE'})).status,200);
+const logout=await request('/auth/logout',{method:'POST',headers:{Cookie:cookie,Origin:base},body:'{}'});
+assert.equal(logout.status,200);
+assert.match(logout.headers.get('set-cookie'), /Max-Age=0/i);
+for(let i=0;i<15;i++) await request('/auth/login',{method:'POST',body:JSON.stringify({email:'rate-'+email,password:'wrong'})});
+assert.equal((await request('/auth/login',{method:'POST',body:JSON.stringify({email:'rate-'+email,password:'wrong'})})).status,429);
+
 assert.equal((await request('/builds/'+id,{token})).status,404);
-console.log('PASS: 8 catalogs, registration, normalized login, bad password, session, profile, save/load/list/delete, canonical price, private build access, invalid components.');
+console.log('PASS: 8 catalogs, auth/cookies/CSRF/rate limits, profile, create/read/edit/public/private/delete, ownership, canonical price, input bounds.');

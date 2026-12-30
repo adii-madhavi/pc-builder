@@ -26,7 +26,7 @@ export function CompatibilityDisplay({ compatibility }: CompatibilityDisplayProp
       <div className="flex items-center gap-2 mb-4">
         <div className={`w-3 h-3 rounded-full ${compatibility.isCompatible ? 'bg-primary' : 'bg-destructive'}`} />
         <h3 className="text-lg font-bold text-foreground">
-          {!compatibility.isCompatible ? 'Incompatible' : compatibility.warnings.length ? 'Incomplete build' : 'Compatible'}
+          {!compatibility.isCompatible ? 'Incompatible' : compatibility.warnings.some(w=>w.startsWith('Select a ')) ? 'Incomplete build' : compatibility.warnings.length ? 'Compatible with warnings' : 'Compatible'}
         </h3>
       </div>
 
@@ -57,7 +57,7 @@ export function CompatibilityDisplay({ compatibility }: CompatibilityDisplayProp
       )}
 
       {compatibility.isCompatible && compatibility.warnings.length === 0 && (
-        <p className="text-sm text-primary">All components are compatible!</p>
+        <p className="text-sm text-primary">No conflicts found in catalog checks. Verify manufacturer specifications before purchase.</p>
       )}
     </Card>
   );

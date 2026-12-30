@@ -1,10 +1,9 @@
 import axios, { AxiosInstance } from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const API_URL = '/api';
 
 class APIClient {
   private client: AxiosInstance;
-  private token: string | null = null;
 
   constructor() {
     this.client = axios.create({
@@ -21,56 +20,21 @@ class APIClient {
       }
       return response;
     });
-    this.client.interceptors.request.use((config) => {
-      if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('token');
-        if (token) config.headers.set('Authorization', `Bearer ${token}`);
-        else config.headers.delete('Authorization');
-      }
-      return config;
-    });
-
-    // Load token from localStorage on init
-    if (typeof window !== 'undefined') {
-      this.token = localStorage.getItem('token');
-      if (this.token) {
-        this.setAuthToken(this.token);
-      }
-    }
-  }
-
-  setAuthToken(token: string) {
-    this.token = token;
-    this.client.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  }
-
-  clearAuthToken() {
-    this.token = null;
-    delete this.client.defaults.headers.common['Authorization'];
   }
 
   // Auth endpoints
   async register(email: string, password: string, username: string) {
     const response = await this.client.post('/auth/register', { email, password, username });
-    if (response.data.token) {
-      this.setAuthToken(response.data.token);
-      localStorage.setItem('token', response.data.token);
-    }
     return response.data;
   }
 
   async login(email: string, password: string) {
     const response = await this.client.post('/auth/login', { email, password });
-    if (response.data.token) {
-      this.setAuthToken(response.data.token);
-      localStorage.setItem('token', response.data.token);
-    }
     return response.data;
   }
 
   async logout() {
-    this.clearAuthToken();
-    localStorage.removeItem('token');
+    await this.client.post('/auth/logout',{});
   }
 
   async getCurrentUser() {

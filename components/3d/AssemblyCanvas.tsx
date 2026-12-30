@@ -9,7 +9,7 @@ export function AssemblyCanvas({ components }: { components?: Build['components'
   const [isExploded, setIsExploded] = useState(false);
   return (
     <div className="relative h-full w-full">
-      <PCScene components={components} powerOn selectedId={selectedId} onSelectPart={setSelectedId} isExploded={isExploded} />
+      <PCScene components={components} effects={false} powerOn selectedId={selectedId} onSelectPart={setSelectedId} isExploded={isExploded} />
       <button className="absolute right-3 top-3 z-10 rounded bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground" onClick={() => setIsExploded(!isExploded)}>
         {isExploded ? 'Collapse' : 'Exploded'} view
       </button>

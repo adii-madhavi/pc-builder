@@ -1,23 +1,9 @@
 import { buildInput } from '@/lib/build-input';
-import { getJWTSecret } from '@/lib/mock-db';
+import { getUserId } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
 import { mockDB } from '@/lib/mock-db';
-import jwt from 'jsonwebtoken';
 
 
-async function getUserIdFromToken(authHeader?: string): Promise<string | null> {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-
-  const token = authHeader.substring(7);
-  try {
-    const decoded = jwt.verify(token, await getJWTSecret()) as { userId: string };
-    return decoded.userId;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(
   request: NextRequest,
@@ -34,7 +20,7 @@ export async function GET(
       );
     }
 
-    const userId = await getUserIdFromToken(request.headers.get('Authorization') || undefined);
+    const userId = await getUserId(request);
     if (!build.isPublic && build.userId !== userId) return NextResponse.json({ error: 'Build not found' }, { status: 404 });
     return NextResponse.json({
       success: true,
@@ -54,7 +40,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const userId = await getUserIdFromToken(request.headers.get('Authorization') || undefined);
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(
@@ -80,9 +66,8 @@ export async function PUT(
       );
     }
 
-    const body = await request.json();
     let data;
-    try { data = buildInput({ ...build, ...body }); }
+    try { data = buildInput({ ...build, ...await request.json() }); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid build' }, { status: 400 }); }
     const updatedBuild = await mockDB.updateBuild((await params).id, data);
 
@@ -104,7 +89,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const userId = await getUserIdFromToken(request.headers.get('Authorization') || undefined);
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(

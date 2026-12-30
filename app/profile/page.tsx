@@ -21,10 +21,11 @@ export default function ProfilePage() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || signingOut) return;
     if (!user) {
       router.push('/auth/login');
       return;
@@ -32,7 +33,7 @@ export default function ProfilePage() {
 
     setProfile({ firstName: user.profile?.firstName || '', lastName: user.profile?.lastName || '', bio: user.profile?.bio || '' });
     loadUserData();
-  }, [user, isLoading, router]);
+  }, [user, isLoading, router, signingOut]);
 
   const loadUserData = async () => {
     try {
@@ -61,10 +62,10 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = () => {
-    apiClient.logout();
-    logout();
-    router.push('/');
+  const handleLogout = async () => {
+    setSigningOut(true);
+    try { await apiClient.logout(); logout(); router.replace('/'); }
+    catch { setError('Could not sign out. Please try again.'); setSigningOut(false); }
   };
 
   if (!user) {
@@ -85,8 +86,8 @@ export default function ProfilePage() {
               <Link href="/" passHref>
                 <Button variant="outline">Home</Button>
               </Link>
-              <Button onClick={handleLogout} variant="destructive">
-                Logout
+              <Button onClick={handleLogout} disabled={signingOut} variant="destructive">
+                {signingOut ? 'Signing out...' : 'Logout'}
               </Button>
             </div>
           </div>
@@ -161,7 +162,7 @@ export default function ProfilePage() {
           <div className="lg:col-span-2">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-foreground">My Builds ({builds.length})</h2>
-              <Link href="/builder" passHref>
+              <Link href="/builder?new=1" passHref>
                 <Button>Create New Build</Button>
               </Link>
             </div>
@@ -171,7 +172,7 @@ export default function ProfilePage() {
             ) : builds.length === 0 ? (
               <Card className="p-8 border border-border bg-card text-center">
                 <p className="text-muted-foreground mb-4">You haven&apos;t created any builds yet</p>
-                <Link href="/builder" passHref>
+                <Link href="/builder?new=1" passHref>
                   <Button>Create Your First Build</Button>
                 </Link>
               </Card>

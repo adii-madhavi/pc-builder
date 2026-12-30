@@ -2,7 +2,7 @@ import { createClient, type Client, type InValue } from '@libsql/client';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { randomUUID, randomBytes } from 'node:crypto';
+import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { catalog } from './catalog';
 
 let database: Promise<Client> | undefined;
@@ -19,6 +19,7 @@ function getDatabase() {
     await db.batch([
       'CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, data TEXT NOT NULL)',
       'CREATE TABLE IF NOT EXISTS builds (id TEXT PRIMARY KEY, data TEXT NOT NULL)',
+      'CREATE TABLE IF NOT EXISTS auth_limits (key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, hits INTEGER NOT NULL)',
       'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
       { sql: 'INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', args: ['jwt-secret', randomBytes(48).toString('hex')] },
     ], 'write');
@@ -30,9 +31,23 @@ const query = async (sql: string, args: InValue[] = []) => (await getDatabase())
 const parse = (row: unknown): any => row ? JSON.parse((row as { data: string }).data) : undefined;
 
 export async function getJWTSecret() {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.JWT_SECRET) {
+    if (Buffer.byteLength(process.env.JWT_SECRET) < 32) throw new Error('JWT_SECRET must be at least 32 bytes.');
+    return process.env.JWT_SECRET;
+  }
   const result = await query('SELECT value FROM settings WHERE key = ?', ['jwt-secret']);
   return String(result.rows[0].value);
+}
+
+// Fixed windows stored in the persistent database, shared by server instances.
+export async function consumeAuthAttempt(scope: string, identifier: string, max: number) {
+  const key = createHash('sha256').update(scope + ':' + identifier).digest('hex');
+  const bucket = Math.floor(Date.now()/600_000);
+  await query('DELETE FROM auth_limits WHERE bucket < ?', [bucket - 6]);
+  const result = await query(
+    'INSERT INTO auth_limits (key,bucket,hits) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN bucket=excluded.bucket THEN hits+1 ELSE 1 END, bucket=excluded.bucket RETURNING hits',
+    [key,bucket]);
+  return Number(result.rows[0].hits) <= max;
 }
 
 export const mockDB = {
@@ -63,7 +78,7 @@ export const mockDB = {
   async getBuild(id: string) { return parse((await query('SELECT data FROM builds WHERE id = ?', [id])).rows[0]); },
   // ponytail: JSON predicates suit this small catalog; add indexed columns if query latency grows.
   async getUserBuilds(userId: string) { return (await query("SELECT data FROM builds WHERE json_extract(data, '$.userId') = ?", [userId])).rows.map(parse); },
-  async getPublicBuilds() { return (await query("SELECT data FROM builds WHERE json_extract(data, '$.isPublic') = 1 ORDER BY json_extract(data, '$.likes') DESC LIMIT 50")).rows.map(parse); },
+  async getPublicBuilds() { return (await query("SELECT data FROM builds WHERE json_extract(data, '$.isPublic') = 1 ORDER BY json_extract(data, '$.createdAt') DESC LIMIT 50")).rows.map(parse); },
   async updateBuild(id: string, data: any) {
     const build = await this.getBuild(id);
     if (!build) return;

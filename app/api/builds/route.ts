@@ -1,29 +1,15 @@
 import { buildInput } from '@/lib/build-input';
-import { getJWTSecret } from '@/lib/mock-db';
+import { getUserId } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
 import { mockDB } from '@/lib/mock-db';
-import jwt from 'jsonwebtoken';
 
 
-async function getUserIdFromToken(authHeader?: string): Promise<string | null> {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-
-  const token = authHeader.substring(7);
-  try {
-    const decoded = jwt.verify(token, await getJWTSecret()) as { userId: string };
-    return decoded.userId;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(request: NextRequest) {
   try {
-    const userId = await getUserIdFromToken(request.headers.get('Authorization') || undefined);
+    const userId = await getUserId(request);
 
-    if (!userId || !await mockDB.getUserById(userId)) {
+    if (!userId) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
@@ -48,9 +34,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = await getUserIdFromToken(request.headers.get('Authorization') || undefined);
+    const userId = await getUserId(request);
 
-    if (!userId || !await mockDB.getUserById(userId)) {
+    if (!userId) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }

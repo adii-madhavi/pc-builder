@@ -33,8 +33,8 @@ export function summarizeBuild(components: Build['components']) {
   // Multi-part checks: slot counts and channel balance.
   const ramSlots = motherboard?.specs?.ramSlots ?? 4;
   if (ram.length > ramSlots) errors.push(`The motherboard has ${ramSlots} RAM slots but ${ram.length} sticks are selected.`);
-  if (ram.length === 1 || ram.length === 3) warnings.push('Use 2 or 4 RAM sticks to run in dual-channel mode.');
-  if (new Set(ram.map(part => part._id)).size > 1) warnings.push('Mixing different RAM kits can force lower speeds; matching sticks are recommended.');
+  if (ram.length % 2 === 1) warnings.push('Use 2 or 4 RAM sticks to run in dual-channel mode.');
+  if (new Set(ram.map(part => part._id)).size > 1) warnings.push('Mixing different RAM models can force lower speeds; matching sticks are recommended.');
   const nvme = storage.filter(isNvme);
   const sata = storage.filter(part => !isNvme(part));
   const m2Slots = motherboard?.specs?.m2Slots ?? 4;

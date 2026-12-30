@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,15 +22,19 @@ interface PCBuilderProps {
   onSave?: () => void;
   saving?: boolean;
   error?: string;
+  saveControls?: ReactNode;
+  starterControl?: ReactNode;
+  saveLabel?: string;
 }
 
 const VIEW_LABELS: Record<keyof typeof VIEWS, string> = { overview: '3/4', glass: 'Side', front: 'Front', top: 'Top', rear: 'Rear' };
 
-export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave, saving, error }: PCBuilderProps) {
+export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave, saving, error, saveControls, starterControl, saveLabel = 'Save Build' }: PCBuilderProps) {
   const [isExploded, setIsExploded] = useState(false);
   const [rgbSettings, setRgbSettings] = useState<RGBSettings>({ mode: 'static', color: '#00ff88', intensity: 1 });
   const [powerOn, setPowerOn] = useState(false);
   const [effects, setEffects] = useState(true);
+  useEffect(()=>{ if(window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').matches) setEffects(false); },[]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [assemblyStep, setAssemblyStep] = useState<number | null>(null);
   const [cameraRequest, setCameraRequest] = useState<CameraRequest | null>(null);
@@ -81,8 +85,8 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
   const overflow = placed.filter(p => !p.fits);
 
   return (
-    <div className="min-h-dvh flex flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+    <div className="min-h-dvh flex flex-col bg-gradient-to-b from-slate-950 to-background">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b p-4 bg-card/75 backdrop-blur-lg">
         <Link href="/" className="font-bold">PC Builder</Link>
         <span className="text-sm text-muted-foreground">Select parts to assemble your PC</span>
         <Link href="/profile" className="text-sm underline">My builds</Link>
@@ -111,7 +115,7 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
         </div>
 
         <div className="order-first flex min-w-0 flex-col gap-3 lg:order-none">
-          <Card className="relative h-[480px] overflow-hidden p-0 lg:h-auto lg:min-h-[600px] lg:flex-1">
+          <Card className="relative h-[400px] sm:h-[480px] overflow-hidden p-0 lg:h-auto lg:min-h-[600px] lg:flex-1">
             <PCScene
               components={selectedComponents}
               isExploded={isExploded}
@@ -201,6 +205,7 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
         <aside className="min-w-0 space-y-4 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto">
           <Card className="p-4">
             <h2 className="font-bold">Build Summary</h2>
+            {starterControl}
             {summaryRows.length ? summaryRows.map(({ type, part, count }) => (
               <div key={type + part._id} className="border-b pb-3 text-sm">
                 <p className="text-xs uppercase text-muted-foreground">{type}</p>
@@ -211,7 +216,7 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
             <p className="font-bold">Total: ${summary.totalCost.toLocaleString('en-US')}</p>
             {summary.msrpCost > 0 && summary.msrpCost !== summary.totalCost && (
               <p className="text-xs text-muted-foreground">
-                At launch MSRP: ${summary.msrpCost.toLocaleString('en-US')} ({summary.totalCost > summary.msrpCost ? '+' : ''}{Math.round((summary.totalCost / summary.msrpCost - 1) * 100)}% today)
+                At launch MSRP: ${summary.msrpCost.toLocaleString('en-US')} ({summary.totalCost > summary.msrpCost ? '+' : ''}{Math.round((summary.totalCost / summary.msrpCost - 1) * 100)}% at snapshot)
               </p>
             )}
             {overflow.length > 0 && <p className="mt-2 text-xs text-amber-500">{overflow.length} part(s) have no free slot and aren&apos;t shown in 3D.</p>}
@@ -224,10 +229,11 @@ export function PCBuilder3D({ selectedComponents = {}, onComponentSelect, onSave
             <p>Memory: {(selectedComponents.ram ?? []).reduce((sum, r) => sum + (r.specs?.capacity ?? 0), 0) || '—'} GB</p>
             <p>Storage: {(selectedComponents.storage ?? []).reduce((sum, s) => sum + (s.specs?.capacity ?? 0), 0) || '—'} TB</p>
             <p>Power draw: {summary.estimatedWatts}W</p>
-            <p className="text-xs text-muted-foreground">US street prices, {PRICE_SNAPSHOT} snapshot; monthly history is estimated from these trackers: {PRICE_SOURCES.map((s, i) => <span key={s.url}>{i ? ', ' : ''}<a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}. Scores are relative, not benchmarks.</p>
+            <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Price methodology & sources</summary><p className="pt-2">US street prices, {PRICE_SNAPSHOT} snapshot; monthly history is estimated from these trackers: {PRICE_SOURCES.map((s, i) => <span key={s.url}>{i ? ', ' : ''}<a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}. Scores are relative, not benchmarks.</p></details>
           </Card>
+          {saveControls}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button onClick={onSave} disabled={saving || !summaryRows.length} className="w-full">{saving ? 'Saving...' : 'Save Build'}</Button>
+          <Button onClick={onSave} disabled={saving || !summaryRows.length} className="w-full">{saving ? 'Saving...' : saveLabel}</Button>
         </aside>
       </main>
     </div>

@@ -83,16 +83,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       }
     }
   },
-  setToken: (token) => {
-    set({ token });
-    if (typeof window !== 'undefined') {
-      if (token) {
-        localStorage.setItem('token', token);
-      } else {
-        localStorage.removeItem('token');
-      }
-    }
-  },
+  setToken: (token) => set({token}),
   setLoading: (loading) => set({ isLoading: loading }),
   logout: () => {
     set({ user: null, token: null });
@@ -110,11 +101,9 @@ export function initializeAuthStore() {
   if (authInitialization) return authInitialization;
   authInitialization = (async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) return;
+      localStorage.removeItem('token');
       const response = await apiClient.getCurrentUser();
       useAuthStore.getState().setUser(response.data);
-      useAuthStore.setState({ token });
     } catch {
       useAuthStore.getState().logout();
     } finally {

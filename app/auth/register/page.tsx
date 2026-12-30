@@ -28,8 +28,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
 
@@ -68,7 +68,7 @@ export default function RegisterPage() {
               Username
             </label>
             <Input
-              type="text"
+              type="text" autoComplete="username" maxLength={60}
               placeholder="buildmaster123"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -82,7 +82,7 @@ export default function RegisterPage() {
               Email
             </label>
             <Input
-              type="email"
+              type="email" autoComplete="email" maxLength={254}
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -96,7 +96,7 @@ export default function RegisterPage() {
               Password
             </label>
             <Input
-              type="password"
+              type="password" autoComplete="new-password" minLength={8}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -110,7 +110,7 @@ export default function RegisterPage() {
               Confirm Password
             </label>
             <Input
-              type="password"
+              type="password" autoComplete="new-password" minLength={8}
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

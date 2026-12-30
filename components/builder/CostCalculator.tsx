@@ -86,8 +86,7 @@ export function CostCalculator({ components }: CostCalculatorProps) {
       {totalCost > 0 && (
         <div className="mt-4 text-xs text-muted-foreground bg-secondary p-3 rounded">
           <p>
-            Budget-friendly builds start around $500, mid-range around $1,000-$2,000, 
-            high-end around $2,000-$4,000, and enthusiast setups can exceed $5,000+
+            Catalog snapshot in USD; actual retail prices, tax and availability may differ.
           </p>
         </div>
       )}

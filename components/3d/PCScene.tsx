@@ -208,8 +208,8 @@ export function PCScene({
     <div className="relative h-full w-full" aria-label="Interactive 3D preview of selected PC parts">
       <WebGLBoundary>
       <Canvas
-        dpr={[1, 2]}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+        dpr={effects ? [1, 2] : 1}
+        gl={{ antialias: effects, toneMapping: THREE.ACESFilmicToneMapping }}
         camera={{ position: start.position, fov: 40, near: 0.05, far: 60 }}
         onPointerMissed={() => onSelectPart?.(null)}
         fallback={<p className="p-6">3D preview requires WebGL. You can still select and save parts.</p>}

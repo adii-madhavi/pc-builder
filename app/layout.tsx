@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
-import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { AuthProvider } from '@/components/auth-provider'
 
 
 export const metadata: Metadata = {
   title: 'PC Building Simulator - Design Your Dream Rig',
-  description: 'Professional PC building simulator with 3D visualization, compatibility checking, performance estimation, and community features.',
-  generator: 'v0.app',
+  description: 'Plan a PC with interactive 3D assembly, compatibility checks, catalog price estimates and saved builds.',
   icons: {
     icon: [
       {
@@ -36,7 +34,6 @@ export default function RootLayout({
     <html lang="en" className="dark bg-background">
       <body className="font-sans antialiased bg-background text-foreground">
         <AuthProvider>{children}</AuthProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
